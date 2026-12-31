@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #14213d;
+  --color-secondary: #2563eb;
+  --color-background: #eaf2ff;
+  --color-surface: #ffffff;
+  --color-accent: #16a085;
+}
+
+html,
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--color-background);
+  color: #0f172a;
+}
+
+/* Subtle custom scrollbars for transcript panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.hero-gradient {
+  background: radial-gradient(circle at 80% 30%, rgba(37, 99, 235, 0.14), transparent 55%),
+    radial-gradient(circle at 10% 80%, rgba(22, 160, 133, 0.10), transparent 50%),
+    linear-gradient(135deg, #f4f8ff 0%, #eaf2ff 60%, #e1ecff 100%);
+}
