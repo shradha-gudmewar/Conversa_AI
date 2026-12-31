@@ -32,13 +32,14 @@ class GroqProvider:
 
         try:
             response = await self._client.chat.completions.create(
-                model=self.settings.groq_model,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
-                ],
-                max_completion_tokens=500,
-            )
+            model=self.settings.groq_model,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            response_format={"type": "json_object"},
+            max_completion_tokens=2000,
+        )
 
             return response.choices[0].message.content or ""
 

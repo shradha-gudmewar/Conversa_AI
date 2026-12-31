@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { api, extractErrorMessage } from '../../services/api'
 import {
   ArrowLeft,
   ArrowRight,
@@ -233,11 +234,55 @@ export const GroupDiscussionTopicSelectionPage: React.FC = () => {
   }
 
   // Refresh topics without repeating recently displayed topics
-  const handleRefreshTopics = () => {
-    if (isRefreshing) return
-    setRefreshCount((c) => c + 1)
-    loadBatch(selectedCategory, selectedDifficulty, { animate: true })
+  const handleRefreshTopics = async () => {
+  if (isRefreshing) return
+
+  setIsRefreshing(true)
+  setRefreshCount((count) => count + 1)
+  setRefreshNotice(null)
+
+  try {
+    const response = await api.get('/practice/topics/group-discussion', {
+      params: {
+        category: activeCategoryObj.name,
+        difficulty: selectedDifficulty,
+        limit: 5,
+      },
+    })
+
+    const topics = Array.isArray(response.data)
+      ? response.data
+      : response.data?.topics || []
+
+    const formattedTopics: MockGDTopic[] = topics.map((topic: any) => ({
+      id: topic.id,
+      title: topic.title,
+      category: selectedCategory,
+      categoryName: activeCategoryObj.name,
+      difficulty: topic.difficulty as GDDifficultyId,
+      description: topic.prompt,
+      tips: topic.tips || [],
+    }))
+
+    setDisplayedTopics(formattedTopics)
+
+    formattedTopics.forEach((topic) => {
+      seenIdsRef.current.add(topic.id)
+    })
+
+    currentIdsRef.current = new Set(
+      formattedTopics.map((topic) => topic.id)
+    )
+
+    if (formattedTopics.length === 0) {
+      setRefreshNotice('No new topics available. Please try again.')
+    }
+  } catch (error) {
+    setRefreshNotice(extractErrorMessage(error, 'Unable to load new topics.'))
+  } finally {
+    setIsRefreshing(false)
   }
+}
 
   const handleSelectTopicCard = (topic: MockGDTopic) => {
     setCustomTopicError(null)
@@ -632,7 +677,8 @@ export const GroupDiscussionTopicSelectionPage: React.FC = () => {
 
               {refreshCount > 0 && (
                 <p className="text-[11px] text-slate-400 text-right">
-                  Topics refreshed {refreshCount} {refreshCount === 1 ? 'time' : 'times'} this session · {seenIdsRef.current.size} of {MOCK_GD_TOPIC_POOL.length} explored
+                  Topics refreshed {refreshCount}{' '}
+                  {refreshCount === 1 ? 'time' : 'times'} this session
                 </p>
               )}
 
